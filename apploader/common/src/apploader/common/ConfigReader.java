@@ -91,9 +91,7 @@ public final class ConfigReader {
         }
     }
 
-    public static URL toServerUrl(String serverUrl, String path) throws IOException {
-        if (serverUrl == null)
-            return null;
+    public static URI toServerURI(String serverUrl) throws IOException {
         String pre;
         if (!Pattern.compile("[a-z]+://", Pattern.CASE_INSENSITIVE).matcher(serverUrl).lookingAt()) {
             pre = "http://";
@@ -107,11 +105,7 @@ public final class ConfigReader {
             post = "";
         }
         try {
-            URI uri = new URI(pre + serverUrl + post);
-            if (path != null) {
-                uri = uri.resolve(path);
-            }
-            return uri.toURL();
+            return new URI(pre + serverUrl + post);
         } catch (URISyntaxException ex) {
             throw new MalformedURLException(ex.getMessage());
         }
@@ -119,6 +113,8 @@ public final class ConfigReader {
 
     public static URL getServerUrl(Properties properties) throws IOException {
         String serverUrl = properties.getProperty(HTTP_SERVER_PROPERTY);
-        return toServerUrl(serverUrl, null);
+        if (serverUrl == null)
+            return null;
+        return toServerURI(serverUrl).toURL();
     }
 }

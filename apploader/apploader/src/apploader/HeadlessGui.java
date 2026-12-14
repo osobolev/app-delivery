@@ -10,6 +10,7 @@ import java.io.Console;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.net.URL;
 import java.util.List;
 import java.util.Scanner;
@@ -106,8 +107,9 @@ final class HeadlessGui implements ILoaderGui {
     }
 
     static URL checkURL(HttpInteraction http, String urlStr) throws IOException {
-        URL serverUrl = ConfigReader.toServerUrl(urlStr.trim(), AppCommon.GLOBAL_APP_LIST);
-        return http.interact(serverUrl, conn -> {
+        URI serverUri = ConfigReader.toServerURI(urlStr.trim());
+        URI testUri = serverUri.resolve(AppCommon.GLOBAL_APP_LIST);
+        return http.interact(testUri.toURL(), conn -> {
             try (InputStream is = conn.getInputStream()) {
                 OutputStream consume = new OutputStream() {
 
@@ -119,7 +121,7 @@ final class HeadlessGui implements ILoaderGui {
                 };
                 AppStreamUtils.copyStream(is, consume, -1, null);
             }
-            return serverUrl;
+            return serverUri.toURL();
         });
     }
 
