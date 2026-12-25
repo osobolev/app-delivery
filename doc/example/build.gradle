@@ -1,7 +1,7 @@
 def dest = "$rootDir/distr"
-def sqlgVersion = "3.2"
+def sqlgVersion = "3.3"
 def txrpcVersion = "2.6"
-def myVersion = "9.0"
+def myVersion = "9.3"
 def h2 = "com.h2database:h2:2.1.214"
 
 subprojects {
@@ -60,20 +60,23 @@ project(":sample_dto") {
     dependencies {
         api("io.github.osobolev.txrpc:txrpc-api:$txrpcVersion")
 
-        sqlg("io.github.osobolev.sqlg3:sqlg3-preprocess-ant:$sqlgVersion")
+        sqlg("io.github.osobolev.sqlg3:sqlg3-preprocess:$sqlgVersion")
         sqlg(h2)
     }
 
-    task preprocess {
-        doLast {
-            ant.taskdef(name: "sqlg", classname: "sqlg3.preprocess.ant.Preprocess", classpath: configurations.sqlg.asPath)
-            ant.sqlg(classpath: configurations.sqlg.asPath,
-                     driverClass: "org.h2.Driver",
-                     url: "jdbc:h2:mem:", user: "", password: "",
-                     srcRoot: "../sample_db/src", destRoot: "src",
-                     encoding: compileJava.options.encoding) {
-            }
-        }
+    task preprocess(type: JavaExec) {
+        classpath = configurations.sqlg
+        mainClass = "sqlg3.preprocess.Main"
+        args(
+            "-classpath", configurations.sqlg.asPath,
+            "-driverClass", "org.h2.Driver",
+            "-url", "jdbc:h2:mem:",
+            "-user", "",
+            "-password", "",
+            "-srcRoot", "../sample_db/src",
+            "-destRoot", "src",
+            "-encoding", compileJava.options.encoding
+        )
     }
     compileJava.dependsOn(preprocess)
 }
