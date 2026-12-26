@@ -12,12 +12,14 @@ subprojects {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(8)
+            languageVersion = JavaLanguageVersion.of(17)
         }
-        sourceCompatibility = "8"
     }
 
-    compileJava.options.encoding = "UTF-8"
+    compileJava {
+        options.release = 8
+        options.encoding = "UTF-8"
+    }
 
     sourceSets.main.java.srcDirs = ["src"]
 
